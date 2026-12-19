@@ -1,0 +1,76 @@
+/* Colour themes. The accent colour can be overridden by the player
+   (Settings > Display > Accent), which sets --accent on <html>. */
+
+:root {
+  --font-display: 'Cinzel', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+  --font-ui: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-cjk: 'MM Serif', 'Noto Serif CJK TC', serif;
+  --font-cjk-brush: 'MM Brush', 'MM Serif', serif;
+  --radius: 1.1rem;
+}
+
+html[data-theme="imperial"] {
+  --bg: #120a08; --text: #f4e9d8; --muted: #c9b597; --title: #ffe7b0;
+  --accent: #e8b84a; --accent-text: #2a1404; --accent-soft: rgba(232,184,74,.18); --accent-glow: rgba(232,184,74,.55);
+  --panel: linear-gradient(160deg, rgba(58,18,14,.82), rgba(24,8,8,.86)); --panel-solid: rgba(40,14,10,.92); --panel-border: rgba(232,184,74,.35);
+  --card: rgba(255,240,210,.05); --card-on: rgba(232,184,74,.14); --line: rgba(232,184,74,.16); --input: rgba(0,0,0,.35);
+  --btn: linear-gradient(180deg, #5a1e16, #3a100c); --btn-border: rgba(232,184,74,.45); --btn-text: #f7e6c4;
+  --primary: linear-gradient(180deg, #f2cf6a, #c08a22); --primary-border: #ffe7a0; --primary-text: #2a1404;
+  --focus: #fff0b8;
+}
+html[data-theme="jade"] {
+  --bg: #071510; --text: #e6f4ec; --muted: #a5c7b6; --title: #d8f5c8;
+  --accent: #6fd39b; --accent-text: #04210f; --accent-soft: rgba(111,211,155,.18); --accent-glow: rgba(111,211,155,.5);
+  --panel: linear-gradient(160deg, rgba(10,52,34,.84), rgba(4,24,16,.88)); --panel-solid: rgba(8,40,26,.92); --panel-border: rgba(196,226,140,.35);
+  --card: rgba(220,255,230,.05); --card-on: rgba(111,211,155,.15); --line: rgba(111,211,155,.16); --input: rgba(0,0,0,.35);
+  --btn: linear-gradient(180deg, #13583a, #0a3322); --btn-border: rgba(214,190,110,.5); --btn-text: #eaf7d8;
+  --primary: linear-gradient(180deg, #e0c46c, #a88426); --primary-border: #f7e3a0; --primary-text: #1d1603;
+  --focus: #e8ffd0;
+}
+html[data-theme="sakura"] {
+  --bg: #1e0f17; --text: #fff0f5; --muted: #e3b8c9; --title: #ffe1ec;
+  --accent: #ff8fb8; --accent-text: #3a0418; --accent-soft: rgba(255,143,184,.18); --accent-glow: rgba(255,143,184,.55);
+  --panel: linear-gradient(160deg, rgba(80,28,52,.8), rgba(36,12,26,.86)); --panel-solid: rgba(60,20,40,.93); --panel-border: rgba(255,190,214,.38);
+  --card: rgba(255,230,240,.06); --card-on: rgba(255,143,184,.16); --line: rgba(255,143,184,.18); --input: rgba(0,0,0,.3);
+  --btn: linear-gradient(180deg, #7c2c50, #4c1430); --btn-border: rgba(255,200,220,.5); --btn-text: #fff0f6;
+  --primary: linear-gradient(180deg, #ffd1e2, #ff7fae); --primary-border: #fff; --primary-text: #3a0418;
+  --focus: #fff;
+}
+html[data-theme="midnight"] {
+  --bg: #060a18; --text: #e4ebff; --muted: #9fb0d8; --title: #dfe8ff;
+  --accent: #8fb4ff; --accent-text: #06102a; --accent-soft: rgba(143,180,255,.18); --accent-glow: rgba(143,180,255,.55);
+  --panel: linear-gradient(160deg, rgba(20,32,70,.82), rgba(8,12,30,.88)); --panel-solid: rgba(14,22,50,.93); --panel-border: rgba(190,210,255,.3);
+  --card: rgba(220,230,255,.05); --card-on: rgba(143,180,255,.15); --line: rgba(143,180,255,.16); --input: rgba(0,0,0,.35);
+  --btn: linear-gradient(180deg, #24366e, #131f45); --btn-border: rgba(200,215,255,.4); --btn-text: #eef3ff;
+  --primary: linear-gradient(180deg, #e9eef8, #a8b8d8); --primary-border: #fff; --primary-text: #0a1430;
+  --focus: #ffffff;
+}
+html[data-theme="neon"] {
+  --bg: #07020f; --text: #f1e9ff; --muted: #b7a3d8; --title: #ffffff;
+  --accent: #ff2e88; --accent-text: #fff; --accent-soft: rgba(255,46,136,.2); --accent-glow: rgba(255,46,136,.7);
+  --panel: linear-gradient(160deg, rgba(30,8,52,.82), rgba(8,2,20,.88)); --panel-solid: rgba(22,6,40,.93); --panel-border: rgba(67,199,255,.45);
+  --card: rgba(67,199,255,.06); --card-on: rgba(255,46,136,.16); --line: rgba(67,199,255,.2); --input: rgba(0,0,0,.4);
+  --btn: linear-gradient(180deg, #2a0d4a, #14062a); --btn-border: rgba(67,199,255,.6); --btn-text: #dff6ff;
+  --primary: linear-gradient(180deg, #ff5aa6, #c3125f); --primary-border: #ffb3d6; --primary-text: #fff;
+  --focus: #43c7ff;
+}
+html[data-theme="ink"] {
+  --bg: #e9e2d0; --text: #1b1917; --muted: #5c554b; --title: #111;
+  --accent: #a3221a; --accent-text: #fff; --accent-soft: rgba(163,34,26,.12); --accent-glow: rgba(163,34,26,.25);
+  --panel: linear-gradient(160deg, rgba(250,245,232,.9), rgba(232,224,204,.92)); --panel-solid: rgba(246,240,226,.96); --panel-border: rgba(30,25,20,.35);
+  --card: rgba(0,0,0,.03); --card-on: rgba(163,34,26,.1); --line: rgba(0,0,0,.12); --input: rgba(255,255,255,.7);
+  --btn: linear-gradient(180deg, #2b2724, #121110); --btn-border: rgba(0,0,0,.6); --btn-text: #f6f0e2;
+  --primary: linear-gradient(180deg, #c3332a, #8a1912); --primary-border: #5a0c08; --primary-text: #fff;
+  --focus: #a3221a;
+}
+html[data-theme="ink"] .row select option { background: #f4efe2; color: #111; }
+html[data-theme="contrast"] {
+  --bg: #000; --text: #fff; --muted: #e0e0e0; --title: #ffff00;
+  --accent: #ffff00; --accent-text: #000; --accent-soft: rgba(255,255,0,.22); --accent-glow: rgba(255,255,0,.6);
+  --panel: #000; --panel-solid: #000; --panel-border: #fff;
+  --card: #000; --card-on: #333300; --line: #888; --input: #111;
+  --btn: #000; --btn-border: #fff; --btn-text: #fff;
+  --primary: #ffff00; --primary-border: #fff; --primary-text: #000;
+  --focus: #00ffff;
+}
+html[data-theme="contrast"] .panel { backdrop-filter: none; }

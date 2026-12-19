@@ -1,0 +1,89 @@
+# SELinux policy module for the Master Mahjong web game.
+# Build & install: deploy/selinux/build.sh   (needs selinux-policy-devel)
+#
+# The server runs in its own domain, mastermahjong_t. It may only
+#   - bind its own port(s) (mastermahjong_port_t, plus http_port_t for 80/443),
+#   - read its configuration and TLS certificates and the ACME webroot,
+#   - read and write its data directory (the top 10 tables).
+# It cannot execute anything, connect anywhere, or read other files.
+policy_module(mastermahjong, 1.0.0)
+
+########################################
+# Declarations
+########################################
+
+type mastermahjong_t;
+type mastermahjong_exec_t;
+init_daemon_domain(mastermahjong_t, mastermahjong_exec_t)
+
+type mastermahjong_etc_t;
+files_config_file(mastermahjong_etc_t)
+
+type mastermahjong_cert_t;
+files_type(mastermahjong_cert_t)
+
+type mastermahjong_var_lib_t;
+files_type(mastermahjong_var_lib_t)
+
+# ACME HTTP-01 webroot (written by certbot, read by the server)
+type mastermahjong_acme_t;
+files_type(mastermahjong_acme_t)
+
+# the game port: semanage port -a -t mastermahjong_port_t -p tcp 8080
+type mastermahjong_port_t;
+corenet_port(mastermahjong_port_t)
+
+type mastermahjong_unit_file_t;
+systemd_unit_file(mastermahjong_unit_file_t)
+
+########################################
+# Policy
+########################################
+
+# the built-in sandbox: rlimits, capability drop, seccomp, Landlock
+allow mastermahjong_t self:process { signal_perms setrlimit setcap getcap getsched };
+allow mastermahjong_t self:capability { net_bind_service setpcap };
+dontaudit mastermahjong_t self:capability { dac_override dac_read_search sys_admin sys_resource };
+allow mastermahjong_t self:fifo_file rw_fifo_file_perms;
+allow mastermahjong_t self:unix_dgram_socket create_socket_perms;
+
+# network: listen only
+allow mastermahjong_t self:tcp_socket create_stream_socket_perms;
+corenet_tcp_bind_generic_node(mastermahjong_t)
+allow mastermahjong_t mastermahjong_port_t:tcp_socket name_bind;
+corenet_tcp_bind_http_port(mastermahjong_t)
+corenet_sendrecv_all_client_packets(mastermahjong_t)
+
+# files
+read_files_pattern(mastermahjong_t, mastermahjong_etc_t, mastermahjong_etc_t)
+list_dirs_pattern(mastermahjong_t, mastermahjong_etc_t, mastermahjong_etc_t)
+read_files_pattern(mastermahjong_t, mastermahjong_cert_t, mastermahjong_cert_t)
+read_lnk_files_pattern(mastermahjong_t, mastermahjong_cert_t, mastermahjong_cert_t)
+list_dirs_pattern(mastermahjong_t, mastermahjong_cert_t, mastermahjong_cert_t)
+read_files_pattern(mastermahjong_t, mastermahjong_acme_t, mastermahjong_acme_t)
+list_dirs_pattern(mastermahjong_t, mastermahjong_acme_t, mastermahjong_acme_t)
+manage_files_pattern(mastermahjong_t, mastermahjong_var_lib_t, mastermahjong_var_lib_t)
+manage_dirs_pattern(mastermahjong_t, mastermahjong_var_lib_t, mastermahjong_var_lib_t)
+files_var_lib_filetrans(mastermahjong_t, mastermahjong_var_lib_t, { dir file })
+
+# its own binary (mapped, never executed again)
+allow mastermahjong_t mastermahjong_exec_t:file { map read open getattr };
+
+kernel_read_system_state(mastermahjong_t)
+kernel_read_kernel_sysctls(mastermahjong_t)
+dev_read_urand(mastermahjong_t)
+dev_read_rand(mastermahjong_t)
+dev_rw_null(mastermahjong_t)
+files_read_etc_files(mastermahjong_t)
+miscfiles_read_localization(mastermahjong_t)
+logging_send_syslog_msg(mastermahjong_t)
+fs_getattr_all_fs(mastermahjong_t)
+
+# certbot writes challenges into the webroot
+optional_policy(`
+	gen_require(`
+		type certbot_t;
+	')
+	manage_files_pattern(certbot_t, mastermahjong_acme_t, mastermahjong_acme_t)
+	manage_dirs_pattern(certbot_t, mastermahjong_acme_t, mastermahjong_acme_t)
+')

@@ -1,0 +1,10 @@
+{
+  "name": "Master Mahjong",
+  "short_name": "Mahjong",
+  "start_url": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#120a08",
+  "theme_color": "#120a08",
+  "icons": [{ "src": "img/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
