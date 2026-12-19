@@ -1,0 +1,12 @@
+# Reloads Master Mahjong when its TLS certificate changes (for example after
+# a Let's Encrypt renewal). Enable with:
+#   systemctl enable --now mastermahjong-certs-reload.path
+[Unit]
+Description=Watch the Master Mahjong TLS certificate
+
+[Path]
+PathChanged=/etc/mastermahjong/tls/fullchain.pem
+Unit=mastermahjong-certs-reload.service
+
+[Install]
+WantedBy=multi-user.target

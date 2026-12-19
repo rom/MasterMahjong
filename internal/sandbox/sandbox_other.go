@@ -4,7 +4,7 @@ package sandbox
 
 import "log/slog"
 
-func apply(opt Options, log *slog.Logger) error {
+func apply(opt Options, log *slog.Logger) (Report, error) {
 	log.Warn("sandbox: process confinement is only available on Linux")
-	return nil
+	return Report{}, nil
 }

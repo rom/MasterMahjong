@@ -81,6 +81,7 @@ type Sandbox struct {
 // them in the settings screen; these are only the operator's choice for a
 // first visit.
 type Game struct {
+	Lang       string `json:"lang"`       // auto, en or sv
 	Mode       string `json:"mode"`       // solitaire, connect, triples, memory, zen, table
 	Layout     string `json:"layout"`     // solitaire layout id
 	Difficulty string `json:"difficulty"` // supereasy, easy, normal, hard, superhard, insane
@@ -138,7 +139,7 @@ type Config struct {
 	Scores         Scores   `json:"scores"`
 
 	// set by Load, not configurable
-	ConfigFile  string     `json:"-"`
+	ConfigFile  string `json:"-"`
 	trustedNets []netip.Prefix
 }
 
@@ -150,6 +151,7 @@ var (
 	Views        = []string{"2d", "3d"}
 	Tilesets     = []string{"ivory", "jade", "porcelain", "ebony", "neon", "lacquer", "parchment", "bigprint"}
 	Themes       = []string{"imperial", "jade", "sakura", "midnight", "neon", "ink", "contrast"}
+	Languages    = []string{"auto", "en", "sv"}
 	Rulesets     = []string{"hongkong", "riichi", "chinese", "classic", "chicken"}
 )
 
@@ -170,7 +172,7 @@ func Default() *Config {
 			DropCapabilities: true, MaxOpenFiles: 4096,
 		},
 		Game: Game{
-			Mode: "solitaire", Layout: "turtle", Difficulty: "normal", Tileset: "ivory",
+			Lang: "auto", Mode: "solitaire", Layout: "turtle", Difficulty: "normal", Tileset: "ivory",
 			Scene: "room", View: "3d", Theme: "imperial", Ruleset: "hongkong", Players: 4,
 			Music: true, Sound: true, Intro: true, AttractAfter: Duration{90 * time.Second},
 		},
@@ -296,6 +298,7 @@ func specs() []flagSpec {
 		b("sandbox-no-new-privs", "set PR_SET_NO_NEW_PRIVS", func(c *Config) *bool { return &c.Sandbox.NoNewPrivs }),
 		b("sandbox-drop-caps", "drop all Linux capabilities after binding", func(c *Config) *bool { return &c.Sandbox.DropCapabilities }),
 		i("max-open-files", "RLIMIT_NOFILE for the process (0 = unchanged)", func(c *Config) *int { return &c.Sandbox.MaxOpenFiles }),
+		s("lang", "default language: auto (browser), en or sv", func(c *Config) *string { return &c.Game.Lang }),
 		s("mode", "default game mode", func(c *Config) *string { return &c.Game.Mode }),
 		s("layout", "default solitaire layout", func(c *Config) *string { return &c.Game.Layout }),
 		s("difficulty", "default difficulty: supereasy, easy, normal, hard, superhard, insane", func(c *Config) *string { return &c.Game.Difficulty }),
@@ -519,6 +522,7 @@ func (c *Config) Validate() error {
 		}
 	}
 	g := &c.Game
+	add(oneOf("game.lang", g.Lang, Languages))
 	add(oneOf("game.mode", g.Mode, Modes))
 	add(oneOf("game.difficulty", g.Difficulty, Difficulties))
 	add(oneOf("game.scene", g.Scene, Scenes))

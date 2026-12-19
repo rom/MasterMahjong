@@ -1,0 +1,54 @@
+{
+  "listen": "0.0.0.0",
+  "port": 8080,
+  "dataDir": "/var/lib/mastermahjong",
+  "staticDir": "",
+  "logLevel": "info",
+  "logFormat": "json",
+  "trustedProxies": [
+    "127.0.0.1/32",
+    "::1/128"
+  ],
+  "frameAncestors": [],
+  "readTimeout": "15s",
+  "writeTimeout": "30s",
+  "idleTimeout": "2m0s",
+  "tls": {
+    "cert": "",
+    "key": "",
+    "redirectPort": 0,
+    "acmeWebroot": "",
+    "hsts": true
+  },
+  "sandbox": {
+    "enabled": true,
+    "noNewPrivs": true,
+    "landlock": true,
+    "seccomp": true,
+    "dropCapabilities": true,
+    "maxOpenFiles": 4096
+  },
+  "game": {
+    "lang": "auto",
+    "mode": "solitaire",
+    "layout": "turtle",
+    "difficulty": "normal",
+    "tileset": "ivory",
+    "scene": "room",
+    "view": "3d",
+    "theme": "imperial",
+    "ruleset": "hongkong",
+    "players": 4,
+    "music": true,
+    "sound": true,
+    "intro": true,
+    "demo": false,
+    "attractAfter": "1m30s",
+    "exitURL": ""
+  },
+  "scores": {
+    "keep": 10,
+    "perMinute": 12,
+    "readOnly": false
+  }
+}

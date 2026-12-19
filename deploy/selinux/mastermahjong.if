@@ -1,0 +1,32 @@
+## <summary>Master Mahjong web game.</summary>
+
+########################################
+## <summary>
+##	Read the Master Mahjong configuration.
+## </summary>
+## <param name="domain">
+##	<summary>Domain allowed access.</summary>
+## </param>
+#
+interface(`mastermahjong_read_config',`
+	gen_require(`
+		type mastermahjong_etc_t;
+	')
+	read_files_pattern($1, mastermahjong_etc_t, mastermahjong_etc_t)
+')
+
+########################################
+## <summary>
+##	Manage the ACME webroot (for certificate clients).
+## </summary>
+## <param name="domain">
+##	<summary>Domain allowed access.</summary>
+## </param>
+#
+interface(`mastermahjong_manage_acme',`
+	gen_require(`
+		type mastermahjong_acme_t;
+	')
+	manage_files_pattern($1, mastermahjong_acme_t, mastermahjong_acme_t)
+	manage_dirs_pattern($1, mastermahjong_acme_t, mastermahjong_acme_t)
+')

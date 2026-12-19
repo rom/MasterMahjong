@@ -1,0 +1,294 @@
+/* Characters (js/characters) and film sequences (js/cinema). */
+
+.mm-char {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  --char-color: #d8b04e;
+  --char-size: 360px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.mm-char-svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.mm-char-mirror .mm-char-svg { transform: scaleX(-1); }
+
+/* speech bubble */
+.mm-bubble {
+  position: absolute;
+  left: 50%;
+  bottom: 96%;
+  transform: translate(-50%, 10px) scale(.9);
+  transform-origin: 50% 100%;
+  width: max-content;
+  max-width: min(78vw, calc(var(--char-size) * 1.25), 520px);
+  padding: .7em 1.05em;
+  border-radius: 1.2em;
+  background: linear-gradient(180deg, #fffdf6, #f3ead6);
+  color: #2a1a12;
+  border: 2px solid var(--char-color);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .35), inset 0 1px 0 #fff;
+  font: 600 clamp(14px, calc(var(--char-size) * .05), 26px)/1.35 system-ui, 'Segoe UI', sans-serif;
+  text-align: center;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .25s ease, transform .3s cubic-bezier(.2, 1.4, .4, 1);
+  z-index: 5;
+}
+.mm-bubble::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 18px;
+  height: 18px;
+  background: #f3ead6;
+  border-right: 2px solid var(--char-color);
+  border-bottom: 2px solid var(--char-color);
+  transform: translate(-50%, -9px) rotate(45deg);
+}
+.mm-bubble.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
+.mm-bubble-side { left: 96%; bottom: 62%; transform: translate(0, 10px) scale(.9); transform-origin: 0 100%; }
+.mm-bubble-side.show { transform: translate(0, 0) scale(1); }
+.mm-bubble-side::after { left: -1px; top: 70%; transform: translate(-9px, 0) rotate(135deg); }
+.mm-char-portrait .mm-bubble { bottom: 100%; }
+
+/* character card (menus) */
+.mm-char-card {
+  --char-color: #d8b04e;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .2em;
+  padding: .6em .6em .8em;
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .08), rgba(0, 0, 0, .25));
+  border: 1px solid color-mix(in srgb, var(--char-color) 60%, transparent);
+  color: #f7efe0;
+  text-align: center;
+}
+.mm-char-card-frame {
+  border-radius: 50%;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--char-color) 45%, #fff2), #120c08 75%);
+  box-shadow: 0 0 0 3px var(--char-color), 0 6px 18px rgba(0, 0, 0, .5);
+  line-height: 0;
+}
+.mm-char-card-name { font: 700 1.05em 'Cinzel', serif; letter-spacing: .04em; }
+.mm-char-card-title { font-size: .8em; opacity: .75; }
+
+/* --- films ------------------------------------------------------------------------- */
+.mm-film {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: #000;
+  overflow: hidden;
+  color: #fff;
+  cursor: pointer;
+  contain: strict;
+}
+.mm-film-stage { position: absolute; inset: 0; overflow: hidden; }
+.mm-film-cam {
+  position: absolute;
+  left: -12%;
+  top: -12%;
+  width: 124%;
+  height: 124%;
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+.mm-film-scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+.mm-film-scene.on { opacity: 1; }
+.mm-film-actors {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.mm-film-actor {
+  position: absolute;
+  bottom: 0;
+  will-change: transform, opacity;
+}
+.mm-film-actor .mm-char { filter: drop-shadow(0 16px 30px rgba(0, 0, 0, .6)); }
+.mm-film-fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.mm-film-grade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(0, 0, 0, .55) 100%);
+  mix-blend-mode: multiply;
+}
+.mm-film-fade {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: 1;
+  pointer-events: none;
+  transition: opacity 1s ease;
+}
+.mm-film-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 0;
+  background: #000;
+  transition: height 1.2s cubic-bezier(.6, 0, .2, 1);
+  z-index: 4;
+}
+.mm-film-bar.top { top: 0; }
+.mm-film-bar.bottom { bottom: 0; }
+.mm-film.letterbox .mm-film-bar { height: 10.5vh; }
+
+.mm-film-sub {
+  position: absolute;
+  left: 50%;
+  bottom: 12vh;
+  transform: translateX(-50%);
+  width: min(92vw, 1100px);
+  text-align: center;
+  z-index: 6;
+  font: 500 clamp(15px, 2.3vh, 34px)/1.4 system-ui, 'Segoe UI', sans-serif;
+  text-shadow: 0 2px 6px #000, 0 0 2px #000;
+  opacity: 0;
+  transition: opacity .4s ease;
+  pointer-events: none;
+}
+.mm-film-sub.show { opacity: 1; }
+.mm-film-sub b { color: var(--speaker, #f2cc6b); font-weight: 700; margin-right: .4em; }
+
+.mm-film-caption {
+  position: absolute;
+  left: 6vw;
+  top: 16vh;
+  z-index: 6;
+  max-width: 70vw;
+  font: 400 clamp(16px, 3vh, 44px)/1.3 'Cinzel', serif;
+  letter-spacing: .08em;
+  color: #f6e7c1;
+  text-shadow: 0 2px 12px #000;
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 1.2s ease, transform 1.6s ease;
+  pointer-events: none;
+}
+.mm-film-caption.show { opacity: 1; transform: none; }
+
+.mm-film-title {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1vh;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1s ease;
+  text-align: center;
+}
+.mm-film-title.show { opacity: 1; }
+.mm-film-title .han {
+  font: 400 clamp(48px, 15vh, 260px)/1 'MM Brush', 'MM Serif', serif;
+  background: linear-gradient(180deg, #fff6cf 0%, #f2cc6b 40%, #b8862a 70%, #f6dd8e 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 4px 0 #5a3a0a) drop-shadow(0 10px 30px rgba(0, 0, 0, .8));
+  letter-spacing: .05em;
+}
+.mm-film-title .latin {
+  font: 700 clamp(22px, 6vh, 104px)/1 'Cinzel', serif;
+  letter-spacing: .18em;
+  color: #f8ecd0;
+  text-shadow: 0 0 18px rgba(242, 204, 107, .6), 0 4px 10px #000;
+}
+.mm-film-title .small {
+  font: 400 clamp(13px, 2.2vh, 30px)/1.3 'Cinzel', serif;
+  letter-spacing: .25em;
+  color: #e8d6a8;
+  text-shadow: 0 2px 8px #000;
+}
+.mm-film-title .score {
+  font: 700 clamp(28px, 9vh, 150px)/1 'Cinzel', serif;
+  color: #fff;
+  text-shadow: 0 0 24px rgba(255, 210, 110, .9), 0 6px 14px #000;
+  font-variant-numeric: tabular-nums;
+}
+.mm-film-title .shine {
+  position: relative;
+  overflow: hidden;
+}
+.mm-film-title .rule {
+  width: min(60vw, 700px);
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #f2cc6b, transparent);
+}
+
+.mm-film-doors { position: absolute; inset: 0; z-index: 3; pointer-events: none; display: flex; }
+.mm-film-door {
+  flex: 1;
+  background:
+    radial-gradient(circle at 50% 50%, #f2cc6b 0 9px, transparent 10px) 0 0 / 22% 16%,
+    linear-gradient(90deg, rgba(0, 0, 0, .35), transparent 12%, transparent 88%, rgba(0, 0, 0, .35)),
+    repeating-linear-gradient(0deg, #8f1a14 0 40px, #7a140f 40px 42px);
+  border: 6px solid #3a0a06;
+  box-shadow: inset 0 0 60px rgba(0, 0, 0, .6);
+  transition: transform 2.6s cubic-bezier(.6, 0, .25, 1);
+}
+.mm-film-door.l { transform-origin: 0 50%; border-right: 3px solid #d9b24a; }
+.mm-film-door.r { transform-origin: 100% 50%; border-left: 3px solid #d9b24a; }
+.mm-film-doors.open .mm-film-door.l { transform: perspective(1400px) rotateY(80deg); }
+.mm-film-doors.open .mm-film-door.r { transform: perspective(1400px) rotateY(-80deg); }
+.mm-film-door .knocker {
+  position: absolute;
+  top: 50%;
+  width: 46px;
+  height: 46px;
+  margin-top: -23px;
+  border: 5px solid #d9b24a;
+  border-radius: 50%;
+}
+
+.mm-film-skip {
+  position: absolute;
+  right: 2.5vw;
+  bottom: 2.6vh;
+  z-index: 9;
+  font: 500 clamp(11px, 1.5vh, 20px) system-ui, sans-serif;
+  color: rgba(255, 255, 255, .7);
+  letter-spacing: .08em;
+  pointer-events: none;
+  animation: mm-film-pulse 2.4s ease-in-out infinite;
+}
+@keyframes mm-film-pulse { 50% { opacity: .35; } }
+
+.mm-film-press {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 14vh;
+  z-index: 8;
+  text-align: center;
+  font: 700 clamp(16px, 3vh, 40px) 'Cinzel', serif;
+  letter-spacing: .2em;
+  color: #f8ecd0;
+  text-shadow: 0 0 14px rgba(242, 204, 107, .8), 0 2px 6px #000;
+  animation: mm-film-pulse 1.6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mm-film-scene, .mm-film-caption, .mm-film-door, .mm-film-bar { transition-duration: .01s; }
+  .mm-film-skip, .mm-film-press { animation: none; }
+}
+.mm-char-portrait .mm-char-svg { overflow: hidden; }

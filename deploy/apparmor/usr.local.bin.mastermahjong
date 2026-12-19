@@ -1,0 +1,55 @@
+# AppArmor profile for the Master Mahjong web game.
+# Install: cp deploy/apparmor/usr.local.bin.mastermahjong /etc/apparmor.d/
+#          apparmor_parser -r /etc/apparmor.d/usr.local.bin.mastermahjong
+# (scripts/install.sh -a does this). Check: aa-status | grep mastermahjong
+abi <abi/3.0>,
+
+include <tunables/global>
+
+profile mastermahjong /usr/local/bin/mastermahjong flags=(enforce) {
+  include <abstractions/base>
+
+  # listen for HTTP(S); no raw sockets, no outgoing connections are made
+  network inet stream,
+  network inet6 stream,
+  network unix dgram,
+  deny network raw,
+  deny network packet,
+
+  # the built-in sandbox (rlimits, capability drop, seccomp, Landlock)
+  capability net_bind_service,
+  capability setpcap,
+  deny capability sys_admin,
+  deny capability sys_ptrace,
+  deny capability dac_override,
+  deny capability dac_read_search,
+
+  signal (receive) set=(term, int, hup, kill) peer=unconfined,
+  signal (receive) set=(hup) peer=/{usr/,}bin/{systemctl,kill},
+
+  /usr/local/bin/mastermahjong mr,
+
+  /etc/localtime r,
+  /usr/share/zoneinfo/** r,
+  /etc/mime.types r,
+  /etc/mastermahjong/ r,
+  /etc/mastermahjong/** r,
+  /var/lib/mastermahjong-acme/ r,
+  /var/lib/mastermahjong-acme/** r,
+
+  /var/lib/mastermahjong/ rw,
+  /var/lib/mastermahjong/** rwk,
+
+  # Go runtime
+  @{PROC}/sys/kernel/mm/transparent_hugepage/hpage_pmd_size r,
+  /sys/kernel/mm/transparent_hugepage/hpage_pmd_size r,
+  @{PROC}/@{pid}/status r,
+  @{PROC}/@{pid}/maps r,
+
+  # nothing may be executed
+  deny /** x,
+  deny @{PROC}/sys/** w,
+  deny /sys/** w,
+  deny /root/** rwx,
+  deny @{HOME}/** rwx,
+}

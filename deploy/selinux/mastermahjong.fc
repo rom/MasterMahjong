@@ -1,0 +1,7 @@
+/usr/local/bin/mastermahjong                  --  gen_context(system_u:object_r:mastermahjong_exec_t,s0)
+/etc/mastermahjong(/.*)?                          gen_context(system_u:object_r:mastermahjong_etc_t,s0)
+/etc/mastermahjong/tls(/.*)?                      gen_context(system_u:object_r:mastermahjong_cert_t,s0)
+/var/lib/mastermahjong(/.*)?                      gen_context(system_u:object_r:mastermahjong_var_lib_t,s0)
+/var/lib/mastermahjong-acme(/.*)?                 gen_context(system_u:object_r:mastermahjong_acme_t,s0)
+/usr/lib/systemd/system/mastermahjong.*       --  gen_context(system_u:object_r:mastermahjong_unit_file_t,s0)
+/etc/systemd/system/mastermahjong.*           --  gen_context(system_u:object_r:mastermahjong_unit_file_t,s0)

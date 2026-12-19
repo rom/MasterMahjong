@@ -146,6 +146,7 @@ func (s *Server) apiConfig(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "no-store")
 	writeJSON(w, http.StatusOK, map[string]any{
 		"version":      version.Version,
+		"lang":         g.Lang,
 		"mode":         g.Mode,
 		"layout":       g.Layout,
 		"difficulty":   g.Difficulty,
