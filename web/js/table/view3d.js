@@ -223,7 +223,7 @@ export class View3D {
     if (hits.length) { let o = hits[0].object; while (o && o.userData.id === undefined) o = o.parent; if (o) id = o.userData.id; }
     this.hover = id;
     this.canvas.style.cursor = id !== null && this.ctl.canPickTile(id) ? 'pointer' : 'default';
-    if (e.type === 'pointerdown' && id !== null) this.ctl.pickTile(id);
+    if (e.type === 'pointerdown' && id !== null) this.ctl.pickTile(id, e.pointerType);
   }
 
   frame(now) {

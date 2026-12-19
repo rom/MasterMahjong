@@ -112,8 +112,9 @@ export class TableUI {
         box.style.left = '12px';
         box.style.bottom = Math.max(8, H - r.rackTop + 8) + 'px';
       } else if (p === 2) {
-        box.style.left = '50%';
-        box.style.top = '8px';
+        // beside the top player's hand, not over it
+        const [x2] = v.screenOf(-(v.G.L / 2 + 1), -v.G.handR);
+        if (portrait) { box.style.left = '50%'; box.style.top = '6px'; } else { box.style.left = Math.max(110, x2 - 70) + 'px'; box.style.top = '8px'; }
       } else {
         const [x, z] = toWorld(p, 0, v.G.wallR);
         const [sx, sy] = v.screenOf(x, z);

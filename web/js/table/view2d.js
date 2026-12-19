@@ -64,6 +64,12 @@ export class View2D {
     const portrait = W / H < 0.85;
     // the rack: as large as the width allows, but not more than ~13% of height
     const rackSlots = rackCount + 1.6;
+    if (!rackCount) {
+      const E0 = G.extent;
+      const s0 = Math.max(6, Math.min(W / (2 * E0), (H - 8) / (2 * E0)));
+      this.proj = { s: s0, cx: W / 2, cy: H / 2, rw: 0, rackY: H, rackH: 0, portrait, E: E0 };
+      return this.proj;
+    }
     let rw = Math.min((W * 0.96) / rackSlots, H * 0.1, 120);
     rw = Math.max(18, rw);
     const rackH = rw * TH * 1.25 + 14;
@@ -127,7 +133,7 @@ export class View2D {
     }
     this.hover = hit;
     this.canvas.style.cursor = hit !== null && this.ctl.canPickTile(hit) ? 'pointer' : 'default';
-    if (e.type === 'pointerdown' && hit !== null) this.ctl.pickTile(hit);
+    if (e.type === 'pointerdown' && hit !== null) this.ctl.pickTile(hit, e.pointerType);
   }
 
   frame(now) {
@@ -301,25 +307,40 @@ export class View2D {
     const p = this.proj;
     const st = o.st;
     const [sx, sy] = this.project(st.x, st.z, 0);
-    const odd = Math.round(st.rot) % 2 === 1;
+    const pos = Math.round(st.rot) % 4;
+    const odd = pos % 2 === 1;
     const len = p.s * 0.97, thick = p.s * TT;
     const w = odd ? thick : len, h = odd ? len : thick;
     const body = this.bodyColors();
+    const back = body[body.length - 1].color, front = body[0].color;
+    const r = Math.min(w, h) * 0.22;
     ctx.save();
     ctx.translate(sx, sy);
-    // seen from above: the top edge of a standing tile; draw it raised
-    roundRect(ctx, -w / 2, -h / 2 + p.s * 0.12, w, h, Math.min(w, h) * 0.25);
+    // shadow
+    roundRect(ctx, -w / 2 + 1, -h / 2 + p.s * 0.18, w, h, r);
     ctx.fillStyle = 'rgba(0,0,0,0.35)';
     ctx.fill();
-    const g = ctx.createLinearGradient(-w / 2, -h / 2, w / 2, h / 2);
-    g.addColorStop(0, body[body.length - 1].color);
-    g.addColorStop(0.55, body[body.length - 1].color);
-    g.addColorStop(0.56, body[0].color);
-    g.addColorStop(1, body[0].color);
-    roundRect(ctx, -w / 2, -h / 2 - p.s * 0.25, w, h, Math.min(w, h) * 0.25);
-    ctx.fillStyle = g;
+    // the top edge of a standing tile: back layer on the side facing the
+    // table centre, face layer on the owner's side
+    const lift = p.s * 0.22;
+    roundRect(ctx, -w / 2, -h / 2 - lift, w, h, r);
+    ctx.fillStyle = back;
     ctx.fill();
-    ctx.strokeStyle = 'rgba(0,0,0,0.3)'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.save();
+    ctx.clip();
+    ctx.fillStyle = front;
+    const f = 0.45;
+    if (pos === 0) ctx.fillRect(-w / 2, -h / 2 - lift + h * (1 - f), w, h * f);
+    else if (pos === 2) ctx.fillRect(-w / 2, -h / 2 - lift, w, h * f);
+    else if (pos === 1) ctx.fillRect(w / 2 - w * f, -h / 2 - lift, w * f, h);
+    else ctx.fillRect(-w / 2, -h / 2 - lift, w * f, h);
+    const g = ctx.createLinearGradient(0, -h / 2 - lift, 0, h / 2 - lift);
+    g.addColorStop(0, 'rgba(255,255,255,0.28)'); g.addColorStop(1, 'rgba(0,0,0,0.12)');
+    ctx.fillStyle = g;
+    ctx.fillRect(-w / 2, -h / 2 - lift, w, h);
+    ctx.restore();
+    roundRect(ctx, -w / 2, -h / 2 - lift, w, h, r);
+    ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.lineWidth = 1; ctx.stroke();
     ctx.restore();
   }
 

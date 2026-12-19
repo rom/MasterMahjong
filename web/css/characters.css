@@ -292,3 +292,10 @@
   .mm-film-skip, .mm-film-press { animation: none; }
 }
 .mm-char-portrait .mm-char-svg { overflow: hidden; }
+.mm-film-title.high { padding-bottom: 26vh; }
+.mm-film-title.right { padding-left: 34vw; padding-right: 3vw; }
+.mm-film-title.left { padding-right: 34vw; padding-left: 3vw; }
+.mm-film-title.right .latin, .mm-film-title.left .latin { font-size: clamp(20px, 5vh, 80px); letter-spacing: .12em; }
+
+/* only the top screen's character may talk */
+#screens .screen:not(:last-child) .mm-bubble { display: none; }

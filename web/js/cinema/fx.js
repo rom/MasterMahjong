@@ -87,7 +87,7 @@ export class FX {
         break;
       }
       case 'rocket': {
-        const x = opts.x ?? rnd(0.15, 0.85) * W;
+        const x = opts.x ?? rnd(opts.xmin ?? 0.15, opts.xmax ?? 0.85) * W;
         this.p.push({ k: 'rocket', x, y: H + 10, vx: rnd(-30, 30), vy: -rnd(520, 720) * (H / 900), ty: opts.ty ?? rnd(0.12, 0.42) * H, col: opts.color || ['#ff5a5a', '#ffd166', '#5ad1ff', '#9dff7a', '#ff7ad9', '#ffffff'][Math.floor(Math.random() * 6)], life: 4 });
         break;
       }

@@ -175,7 +175,8 @@ class Film {
     this.later(ms, () => this.captionEl.classList.remove('show'));
   }
 
-  title(html, ms) {
+  title(html, ms, place = '') {
+    this.titleEl.className = 'mm-film-title' + (place ? ' ' + place : '');
     this.titleEl.innerHTML = '';
     for (const [cls, text] of html) {
       const d = el('div', cls, this.titleEl);
@@ -262,12 +263,12 @@ class Film {
   openDoors() { if (this.doors) this.doors.classList.add('open'); }
 
   /** Tiles fly in and land in an arc around the centre (logo). */
-  tileArc(n = 11, { cy = 0.5, rx = 0.36, ry = 0.08, size = 0.085, kinds } = {}) {
+  tileArc(n = 11, { cy = 0.79, rx = 0.36, ry = 0.07, size = 0.075, kinds } = {}) {
     const W = this.W, H = this.H;
     const ks = kinds || ['wE', 'wS', 'rR', 'c1', 'd1', 'b1', 'rG', 'f1', 's1', 'wW', 'wN', 'rW', 'd9'];
     for (let i = 0; i < n; i++) {
       const k = i / (n - 1);
-      const y1 = H * (cy + 0.29) - Math.sin(k * Math.PI) * H * ry;
+      const y1 = H * cy - Math.sin(k * Math.PI) * H * ry;
       const fromLeft = Math.random() < 0.5;
       this.fx.spawn('fly', {
         kind: ks[i % ks.length], x0: fromLeft ? -W * 0.1 : W * 1.1, y0: H * (0.2 + Math.random() * 0.8),
@@ -361,7 +362,7 @@ const SCRIPTS = {
     f.tileArc(11);
     await f.wait(900);
     sfx('gong');
-    f.title([['han', '麻將大師'], ['rule'], ['latin', 'MASTER MAHJONG'], ['small', t('film.intro.tagline')]]);
+    f.title([['han', '麻將大師'], ['rule'], ['latin', 'MASTER MAHJONG'], ['small', t('film.intro.tagline')]], 0, 'high');
     f.fx.emit('petal', 10, { duration: 6 });
     f.fx.emit('dust', 12, { duration: 6, color: '#ffe0a0' });
     await f.wait(4200);
@@ -377,13 +378,13 @@ const SCRIPTS = {
     f.setScene(scene, { fade: 10 });
     f.camera({ x: 0, y: 0, z: 1.12 }, { x: 0, y: -2, z: 1.02 }, 7000);
     f.fx.onBoom = () => sfx('select');
-    f.fx.emit('rocket', 1.4, { duration: 6.5 });
+    f.fx.emit('rocket', 1.4, { duration: 6.5, xmin: 0.42, xmax: 0.95 });
     f.fx.emit('petal', 6, { duration: 7 });
     await f.wait(500);
     const c = f.enter(who, { x: 0.22, size: 0.66, from: 'left', mood: 'laugh' });
     await f.wait(1300);
     c.gesture('cheer');
-    const tt = f.title([['latin', t('film.victory.title')], ['score', '0'], ['small', o.playerName ? t('film.victory.player', { name: o.playerName }) : '']]);
+    const tt = f.title([['latin', t('film.victory.title')], ['score', '0'], ['small', o.playerName ? t('film.victory.player', { name: o.playerName }) : '']], 0, 'right');
     const scoreEl = tt.querySelector('.score');
     const target = Math.max(0, Math.round(Number(o.score) || 0));
     if (!target) scoreEl.remove();
@@ -414,7 +415,7 @@ const SCRIPTS = {
     f.fx.emit('petal', 3, { duration: 6, color: '#c9a0b0' });
     await f.wait(300);
     const c = f.enter(who, { x: 0.25, size: 0.64, from: 'fade', mood: 'sad' });
-    f.title([['latin', t('film.defeat.title')], ['small', t('film.defeat.sub')]]);
+    f.title([['latin', t('film.defeat.title')], ['small', t('film.defeat.sub')]], 0, 'right');
     await f.wait(1100);
     c.gesture('shake');
     await f.line(who, 'film.defeat.line', {}, 2800);
@@ -446,7 +447,7 @@ const SCRIPTS = {
     f.grade.style.transition = 'background .8s'; f.grade.style.background = 'rgba(0,0,0,.5)';
     f.tileArc(9, { size: 0.08 });
     await f.wait(1000);
-    f.title([['han', '麻將大師'], ['rule'], ['latin', 'MASTER MAHJONG']]);
+    f.title([['han', '麻將大師'], ['rule'], ['latin', 'MASTER MAHJONG']], 0, 'high');
     const press = el('div', 'mm-film-press', f.stage);
     press.textContent = t('film.demo.press');
     f.fx.emit('dust', 10, { duration: 5, color: '#ffe0a0' });
@@ -465,7 +466,7 @@ for (const scene of ['club', 'market', 'room', 'garden', 'city']) {
     if (scene === 'city' || scene === 'market') f.fx.emit('lantern', 1, { duration: 6 });
     if (scene === 'club' || scene === 'room') f.fx.emit('dust', 6, { duration: 6 });
     const level = o.data && o.data.level ? t('film.chapter.level', { n: o.data.level }) : t('film.chapter.kicker');
-    f.title([['small', level], ['latin', t(`scene.${scene}.name`)], ['rule']], 2600);
+    f.title([['small', level], ['latin', t(`scene.${scene}.name`)], ['rule']], 2600, 'left');
     await f.wait(1500);
     const c = f.enter(who, { x: 0.76, size: 0.62, from: 'right', mood: 'happy', ms: 1100 });
     await f.wait(1200);
