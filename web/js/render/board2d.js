@@ -65,6 +65,7 @@ export class Board2D {
     if (!this.tiles.length) return;
     let w = 0, h = 0, d = 0;
     for (const t of this.tiles) { w = Math.max(w, t.x + 2); h = Math.max(h, t.y + 2); d = Math.max(d, t.z); }
+    this.depth = d;
     const { top, bottom, left, right } = this.insets;
     const availW = this.cssW - left - right, availH = this.cssH - top - bottom;
     const fwW = availW / (w / 2 + THICK + d * LEVEL + 0.1);
@@ -151,6 +152,12 @@ export class Board2D {
     const r = fw * 0.11;
     const st = this.state;
     const now = performance.now();
+    // lower levels sit in the shade of the ones above: makes the stack readable
+    const shade = this.depth ? Math.min(0.3, (this.depth - t._dz) * 0.075) : 0;
+    if (shade > 0.01 && !st.selected.has(t.id)) {
+      roundRect(ctx, -fw / 2, -fh / 2, fw, fh, r);
+      ctx.fillStyle = `rgba(20,10,0,${shade})`; ctx.fill();
+    }
     if (this.opts.highlightFree && st.dim.has(t.id)) {
       roundRect(ctx, -fw / 2, -fh / 2, fw, fh, r);
       ctx.fillStyle = 'rgba(10,8,20,0.22)'; ctx.fill();

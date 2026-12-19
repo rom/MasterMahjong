@@ -35,6 +35,9 @@ fmt:
 
 test: vet
 	go test -count=1 ./...
+	@if command -v node >/dev/null; then \
+	  node --test web/js/solitaire/test/*.test.mjs web/js/i18n/test/*.test.mjs web/js/table/test/*.test.mjs; \
+	else echo 'node not found: skipping client tests'; fi
 
 check-config: build
 	bin/$(BINARY) -config configs/mastermahjong.json -data-dir data -check-config
