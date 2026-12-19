@@ -117,11 +117,14 @@ export class View3D {
     g.strokeStyle = '#d8b04e'; g.lineWidth = 6; g.strokeRect(10, 10, 236, 236);
     g.fillStyle = '#f3d98a';
     g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.font = "700 120px 'MM Serif', serif";
-    g.fillText(WIND_CHARS[eng.round % 4], 128, 112);
-    g.font = '600 26px system-ui, sans-serif';
+    g.font = "700 104px 'MM Serif', serif";
+    g.fillText(WIND_CHARS[eng.round % 4], 128, 104);
+    const label = this.ctl.centerLabel();
+    let fs = 24;
+    g.font = `600 ${fs}px system-ui, sans-serif`;
+    while (fs > 12 && g.measureText(label).width > 170) { fs -= 1; g.font = `600 ${fs}px system-ui, sans-serif`; }
     g.fillStyle = '#fff4d6';
-    g.fillText(this.ctl.centerLabel(), 128, 210);
+    g.fillText(label, 128, 180);
     // seat winds around the edge, rotated for each seat
     const pos = positionsFor(eng.n);
     for (let s = 0; s < eng.n; s++) {
@@ -129,8 +132,8 @@ export class View3D {
       g.translate(128, 128);
       g.rotate((-pos[s] * Math.PI) / 2);
       g.fillStyle = s === eng.dealer ? '#ff5a4a' : eng.turn === s ? '#ffd36b' : '#c9b48a';
-      g.font = "700 30px 'MM Serif', serif";
-      g.fillText(WIND_CHARS[eng.seatWind(s) - 27], 0, 106);
+      g.font = "700 26px 'MM Serif', serif";
+      g.fillText(WIND_CHARS[eng.seatWind(s) - 27], 0, 104);
       g.restore();
     }
     this.centerTex.needsUpdate = true;
@@ -156,15 +159,73 @@ export class View3D {
     this.renderer.setSize(this.W, this.H, false);
     this.canvas.style.width = this.W + 'px'; this.canvas.style.height = this.H + 'px';
     this.camera.aspect = this.W / this.H;
-    // fit the table: further back on narrow screens
-    const portrait = this.W / this.H < 0.85;
-    const fitW = 15.5 / Math.max(0.45, this.camera.aspect);
-    const dist = Math.max(30, fitW * 1.9);
-    this.camera.fov = portrait ? 46 : 36;
-    this.camera.position.set(0, dist * 0.92, dist * 0.62 + 4);
-    this.camera.lookAt(0, 0, portrait ? 2.5 : 1.8);
-    this.camera.updateProjectionMatrix();
+    this.fitted = null;
     this.sync(true);
+    if (!this.fitted) this.fitCamera();
+  }
+
+  /** place the camera so the whole table and the human's rack fit the screen */
+  fitCamera() {
+    const cam = this.camera;
+    const portrait = this.W / this.H < 0.85;
+    cam.fov = portrait ? 50 : 38;
+    cam.updateProjectionMatrix();
+    const G = this.G;
+    const hr = G ? G.handR : 13;
+    const L = G ? G.L : 18;
+    const rz = hr + 0.9;
+    const rackHalf = this.rackHalf || 10;
+    const raw = [
+      [-hr - 0.6, 0, -hr - 0.6], [hr + 0.6, 0, -hr - 0.6], [0, 1.6, -hr - 0.4],
+      [-hr - 0.8, 1.4, L / 2], [hr + 0.8, 1.4, L / 2],
+    ];
+    // on portrait screens the rack is held up close to the camera instead
+    if (portrait) raw.push([-hr - 0.8, 0, hr + 0.6], [hr + 0.8, 0, hr + 0.6]);
+    else raw.push([-rackHalf, 0, rz + 1.5], [rackHalf, 0, rz + 1.5], [-rackHalf, 2.2, rz + 0.6], [rackHalf, 2.2, rz + 0.6]);
+    const pts = raw.map((p) => new THREE.Vector3(p[0], p[1], p[2]));
+    const elev = portrait ? 1.12 : 0.98; // radians above the table
+    const v = new THREE.Vector3();
+    const place = (dist, tz) => {
+      cam.position.set(0, Math.sin(elev) * dist, tz + Math.cos(elev) * dist);
+      cam.lookAt(0, 0, tz);
+      cam.updateMatrixWorld();
+      let minY = 9, maxY = -9, maxX = 0;
+      for (const p of pts) {
+        v.copy(p).project(cam);
+        minY = Math.min(minY, v.y); maxY = Math.max(maxY, v.y); maxX = Math.max(maxX, Math.abs(v.x));
+      }
+      return { minY, maxY, maxX };
+    };
+    const top = portrait ? 0.66 : 0.9, bottom = portrait ? -0.42 : -0.985, side = 0.985;
+    let tz = 1.5, dist = 40;
+    for (let pass = 0; pass < 5; pass++) {
+      let lo = 8, hi = 160;
+      for (let i = 0; i < 26; i++) {
+        const mid = (lo + hi) / 2;
+        const b = place(mid, tz);
+        if (b.maxX <= side && b.maxY <= top && b.minY >= bottom) hi = mid; else lo = mid;
+      }
+      dist = hi;
+      const b = place(dist, tz);
+      // shift the target so the content sits centred in the allowed band
+      const off = (b.maxY + b.minY) / 2 - (top + bottom) / 2;
+      tz -= off * dist * Math.tan((cam.fov * Math.PI) / 360) * 0.9;
+    }
+    place(dist, tz);
+    this.rackFrame = null;
+    if (portrait) {
+      // a plane in front of the camera, low on the screen, spanning its width
+      const units = Math.max(14, (this.rackN || 14) + 1);
+      const dir = new THREE.Vector3(0, -0.8, 0.5).unproject(cam).sub(cam.position).normalize();
+      const fwd = new THREE.Vector3();
+      cam.getWorldDirection(fwd);
+      const D = (cam.position.y - 3) / -dir.y;
+      const P = cam.position.clone().addScaledVector(dir, D);
+      const depth = D * dir.dot(fwd);
+      const tanH = Math.tan((cam.fov * Math.PI) / 360) * cam.aspect;
+      const sc = (0.97 * 2 * depth * tanH) / units;
+      this.rackFrame = { y: P.y - (TILE_H * sc) / 2, z: P.z, sc, tilt: Math.PI / 2 - Math.asin(-dir.y) * 0.85 };
+    }
   }
 
   sync(snap = false) {
@@ -177,11 +238,20 @@ export class View3D {
     // the human's hand stands at the front edge, angled towards the camera
     const n = rack.length;
     const drawnId = eng.turn === view.humanSeat && eng.drawn ? eng.drawn.id : null;
-    const sc = Math.min(1.35, 21 / Math.max(14, n + 1));
+    let sc = Math.min(1.35, 21 / Math.max(14, n + 1));
+    const half = (Math.max(14, n + 1) * sc) / 2;
+    if (!this.fitted || this.fitted.L !== G.L || this.fitted.n !== Math.max(13, n)) {
+      this.rackHalf = half;
+      this.rackN = Math.max(13, n);
+      this.fitted = { L: G.L, n: this.rackN };
+      this.fitCamera();
+    }
+    const rf = this.rackFrame;
+    if (rf) sc = rf.sc;
     let x = (-(n + (drawnId !== null ? 0.4 : 0)) * sc) / 2 + sc / 2;
     for (const r of rack) {
       if (r.tile.id === drawnId) x += 0.4 * sc;
-      this.targets.set(r.tile.id, { x, z: G.handR + 0.9, y: 0, rot: 0, pose: 'rack', faceUp: true, area: 'rack', scale: sc, index: r.index });
+      this.targets.set(r.tile.id, { x, z: rf ? rf.z : G.handR + 0.9, y: rf ? rf.y : 0, tilt: rf ? rf.tilt : undefined, rot: 0, pose: 'rack', faceUp: true, area: 'rack', scale: sc, index: r.index });
       x += sc;
     }
     for (const [id, t] of this.targets) {
@@ -207,6 +277,7 @@ export class View3D {
   }
 
   tiltOf(t) {
+    if (t.tilt !== undefined) return t.tilt;
     if (t.pose === 'stand') return Math.PI / 2;
     if (t.pose === 'rack') return Math.PI / 2 - 0.42;
     return 0;
@@ -296,8 +367,15 @@ export class View3D {
   tableRect() {
     const G = this.G || { extent: 13 };
     const a = this.screenOf(-G.extent, -G.extent), b = this.screenOf(G.extent, G.extent);
-    const c = this.screenOf(0, G.handR + 0.9);
-    return { left: Math.min(a[0], b[0]), top: a[1], right: Math.max(a[0], b[0]), bottom: b[1], rackTop: c[1] - 60 };
+    const rf = this.rackFrame;
+    let rackTop;
+    if (rf) {
+      const v = new THREE.Vector3(0, rf.y + TILE_H * rf.sc * 1.1, rf.z).project(this.camera);
+      rackTop = ((1 - v.y) / 2) * this.H;
+    } else {
+      rackTop = this.screenOf(0, G.handR + 0.9)[1] - 60;
+    }
+    return { left: Math.min(a[0], b[0]), top: a[1], right: Math.max(a[0], b[0]), bottom: b[1], rackTop };
   }
 }
 

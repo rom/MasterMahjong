@@ -442,9 +442,14 @@ export function results(app, r, mode) {
       if (r.bonus) add(t('res.bonus'), fmtNum(r.bonus));
       if (r.misses) add(t('res.misses'), String(r.misses));
     }
-    if (r.summary) for (const s of r.summary) add(s.label || t(s.key || ''), String(s.value));
+    if (g.mode === 'table' && Array.isArray(r.summary)) {
+      add(t('res.time'), `${Math.floor(r.seconds / 60)}:${String(r.seconds % 60).padStart(2, '0')}`);
+      for (const s of r.summary) add(`${s.place}. ${s.name}`, fmtNum(s.score));
+    } else if (r.summary) for (const s of r.summary) add(s.label || t(s.key || ''), String(s.value));
     if (r.race) r.race.names.forEach((n, i) => add(n + (i === r.race.winner ? ' 🏆' : ''), fmtNum(r.race.scores[i])));
-    const title = r.race ? t('res.raceWinner', { name: r.race.names[r.race.winner] }) : r.won ? t('res.won') : t(r.reason === 'timeup' ? 'res.timeup' : 'res.lost');
+    const title = r.race ? t('res.raceWinner', { name: r.race.names[r.race.winner] })
+      : g.mode === 'table' ? (r.won ? t('table.end.youWon') : t('table.end.youPlaced', { place: t('table.end.place.' + (r.place || 1)), n: r.players || 4 }))
+      : r.won ? t('res.won') : t(r.reason === 'timeup' ? 'res.timeup' : 'res.lost');
     const parts = [h('h2', { text: title })];
     if (mode.scored && !r.race) parts.push(h('div.result-score', { text: fmtNum(r.score) }));
     parts.push(lines);

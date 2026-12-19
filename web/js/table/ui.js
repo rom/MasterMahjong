@@ -1,7 +1,7 @@
 // DOM overlay of the table game: seat panels with portraits, the action
 // bar (claims, riichi, tsumo, hint), callouts and the result panels.
 
-import { t } from '../core/i18n.js';
+import { t, fmtNum } from '../core/i18n.js';
 import { getFace } from '../tiles/faces.js';
 import { positionsFor, toWorld } from './layout.js';
 import { createCharacter, characterInfo } from '../characters/index.js';
@@ -139,7 +139,7 @@ export class TableUI {
       wind.textContent = WIND_CHARS[w];
       wind.title = t('table.wind.' + WIND_IDS[w]);
       wind.classList.toggle('dealer', s === eng.dealer);
-      score.textContent = eng.scores[s].toLocaleString();
+      score.textContent = fmtNum(eng.scores[s]);
       flags.textContent = '';
       if (s === eng.dealer) flags.appendChild(el('span', 'mm-tt-dealer', t('table.dealer')));
       if (eng.riichi && eng.riichi[s] && eng.riichi[s].declared) flags.appendChild(el('span', 'mm-tt-riichi', t('table.claim.riichi')));
@@ -307,8 +307,8 @@ export class TableUI {
     result.deltas.forEach((d, s) => {
       const c = el('div', 'mm-tt-pay' + (d > 0 ? ' up' : d < 0 ? ' down' : ''));
       c.appendChild(el('span', 'n', ctl.seatName(s)));
-      c.appendChild(el('span', 'd', (d > 0 ? '+' : '') + d.toLocaleString()));
-      c.appendChild(el('span', 's', result.scores[s].toLocaleString()));
+      c.appendChild(el('span', 'd', (d > 0 ? '+' : '') + fmtNum(d)));
+      c.appendChild(el('span', 's', fmtNum(result.scores[s])));
       pay.appendChild(c);
     });
     card.appendChild(pay);
@@ -349,7 +349,7 @@ export class TableUI {
         } catch (e) { /* no portrait */ }
       }
       row.appendChild(el('span', 'n', ctl.seatName(x.seat)));
-      row.appendChild(el('span', 'v', x.score.toLocaleString()));
+      row.appendChild(el('span', 'v', fmtNum(x.score)));
       list.appendChild(row);
     });
     card.appendChild(list);
