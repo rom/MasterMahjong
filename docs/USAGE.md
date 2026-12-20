@@ -20,6 +20,10 @@ a tablet, a desktop or a 4K television.
 | Demo         | Watch the computer play every mode, scene and view. |
 | Exit         | Back to the arcade launcher (only shown where there is somewhere to go). |
 
+To change the language, click a flag in the top right corner of the title
+screen: the British flag for English, the Swedish flag for Svenska. The game
+switches at once and remembers the choice.
+
 The opening film plays the first time the game is opened in a browser
 session. Press any key, click or tap to skip a film. If the title screen is
 left alone (90 seconds by default), the demo starts on its own; any input
@@ -141,7 +145,8 @@ between 2D and 3D and Start pauses.
 
 ## Settings
 
-* **General**: language (automatic, English or Svenska), your name for the
+* **General**: language (English, Svenska, or Automatic to follow the
+  browser's language), your name for the
   top 10 list, default difficulty, the opening film, confirmation before
   quitting.
 * **Display**: colour theme (Imperial, Jade, Sakura, Midnight, Neon, Ink,
