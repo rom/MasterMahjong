@@ -2,8 +2,9 @@
 // pause and results. Screens stack in #screens; the top one receives the
 // input actions. Every visible string goes through t().
 
+import { languagePicker } from './flags.js';
 import { h, clear, icon, toast } from './dom.js';
-import { t, fmtNum, fmtDate, LANGUAGES } from '../core/i18n.js';
+import { t, fmtNum, fmtDate } from '../core/i18n.js';
 import { settings, DEFAULT_KEYS } from '../core/settings.js';
 import { DIFFICULTIES, SCENES } from '../core/constants.js';
 import { MODES, getMode, getLevel } from '../solitaire/modes.js';
@@ -91,12 +92,15 @@ export function title(app) {
       h('div.panel.ornate', { style: { padding: '1.2rem' } }, menu));
     const right = h('div.title-right');
     const chars = app.mods.characters;
-    if (chars && !settings.reducedMotion() || chars) {
+    app._titleChar?.destroy?.(); // a rebuild (language change) replaces it
+    app._titleChar = null;
+    if (chars) {
       try {
         const size = Math.min(innerHeight * 0.85, 900);
         const c = chars.createCharacter('master', { size, animate: true });
         right.append(c.el);
         setTimeout(() => {
+          if (app._titleChar !== c) return;
           const name = settings.get('name');
           c.setExpression?.('happy');
           c.say?.(name ? t('title.greetName', { name }) : t('title.greet'), 4200);
@@ -106,6 +110,7 @@ export function title(app) {
       } catch (e) { console.warn(e); }
     }
     return h('div.title-screen', left, right,
+      h('div.title-lang', languagePicker({ compact: true })),
       h('div.title-foot', { text: `v${app.cfg.version || 'dev'} · ${t('title.foot')}` }));
   }, { noBack: true, onClose: () => { app._titleChar?.destroy?.(); } });
 }
@@ -235,7 +240,7 @@ export function settingsScreen(app, tab = 'general') {
       const name = h('input', { type: 'text', maxLength: 16, value: settings.get('name') || '', placeholder: t('set.namePh'), 'aria-label': t('set.name') });
       name.addEventListener('change', () => settings.set('name', name.value.trim().slice(0, 16)));
       body.append(
-        row(t('set.lang'), t('set.lang.hint'), select('lang', [['auto', t('set.lang.auto')], ...LANGUAGES.map((l) => [l.id, l.native])])),
+        row(t('set.lang'), t('set.lang.hint'), languagePicker({ auto: true })),
         row(t('set.name'), t('set.name.hint'), name),
         row(t('set.difficulty'), null, select('difficulty', DIFFICULTIES.map((d) => [d.id, t('diff.' + d.id)]))),
         row(t('set.intro'), t('set.intro.hint'), sw('intro')),
