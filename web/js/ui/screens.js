@@ -110,7 +110,6 @@ export function title(app) {
       } catch (e) { console.warn(e); }
     }
     return h('div.title-screen', left, right,
-      h('div.title-lang', languagePicker({ compact: true })),
       h('div.title-foot', { text: `v${app.cfg.version || 'dev'} · ${t('title.foot')}` }));
   }, { noBack: true, onClose: () => { app._titleChar?.destroy?.(); } });
 }
@@ -240,7 +239,7 @@ export function settingsScreen(app, tab = 'general') {
       const name = h('input', { type: 'text', maxLength: 16, value: settings.get('name') || '', placeholder: t('set.namePh'), 'aria-label': t('set.name') });
       name.addEventListener('change', () => settings.set('name', name.value.trim().slice(0, 16)));
       body.append(
-        row(t('set.lang'), t('set.lang.hint'), languagePicker({ auto: true })),
+        row(t('set.lang'), t('set.lang.hint'), languagePicker()),
         row(t('set.name'), t('set.name.hint'), name),
         row(t('set.difficulty'), null, select('difficulty', DIFFICULTIES.map((d) => [d.id, t('diff.' + d.id)]))),
         row(t('set.intro'), t('set.intro.hint'), sw('intro')),

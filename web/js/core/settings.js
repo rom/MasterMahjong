@@ -110,7 +110,7 @@ export const settings = {
 
 export function applyServerDefaults(cfg) {
   server = {};
-  for (const k of ['lang', 'mode', 'layout', 'difficulty', 'tileset', 'scene', 'view', 'theme', 'ruleset', 'players', 'music', 'sound', 'intro']) {
+  for (const k of ['mode', 'layout', 'difficulty', 'tileset', 'scene', 'view', 'theme', 'ruleset', 'players', 'music', 'sound', 'intro']) {
     if (cfg && cfg[k] !== undefined && cfg[k] !== '') server[k] = cfg[k];
   }
 }

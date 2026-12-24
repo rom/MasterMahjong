@@ -3,7 +3,7 @@
 
 import { settings, applyServerDefaults } from './core/settings.js';
 import { bus } from './core/bus.js';
-import { setLang, t, translateDom } from './core/i18n.js';
+import { getLang, setLang, setFallbackLang, t, translateDom } from './core/i18n.js';
 import './i18n/index.js';
 import { getConfig } from './core/api.js';
 import * as arcade from './core/arcade.js';
@@ -14,6 +14,7 @@ import { SCENES } from './core/constants.js';
 import { initInput, setHandler } from './ui/input.js';
 import { toast, popup } from './ui/dom.js';
 import { Hud } from './ui/hud.js';
+import { mountFlags } from './ui/flags.js';
 import * as screens from './ui/screens.js';
 
 /** Load a module that another part of the team owns; null if missing. */
@@ -35,7 +36,10 @@ const app = {
     this.cfg = await getConfig();
     applyServerDefaults(this.cfg);
     arcade.configure(this.cfg);
+    setFallbackLang(this.cfg.lang);
     setLang(settings.get('lang'));
+    translateDom(document);
+    mountFlags(document.getElementById('app'));
     this.applyLook();
     const [scenes, characters, cinema, audioMod] = await Promise.all([
       optional('./scenes/index.js'), optional('./characters/index.js'), optional('./cinema/index.js'), optional('./audio/audio.js'),
@@ -82,7 +86,11 @@ const app = {
 
   onSetting(k, v) {
     if (['theme', 'accent', 'reduceMotion', '*'].includes(k)) this.applyLook();
-    if (k === 'lang' || k === '*') setLang(settings.get('lang'));
+    if (k === 'lang' || k === '*') {
+      const before = getLang();
+      setLang(settings.get('lang'));
+      if (getLang() === before) screens.relabel(); // the picker in Settings shows the new choice
+    }
     if (k === 'scene' && !this.game) this.setScene(v);
     if (k === 'quality' || k === 'reduceMotion') { this.scene?.setQuality?.(this.quality()); this.scene?.setReducedMotion?.(settings.reducedMotion()); }
     if (k === 'tileset' && this.game) this.game.setTileset(v);

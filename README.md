@@ -43,7 +43,7 @@ from a phone to a 4K television, in 2D or 3D, in English or Swedish.
 * **Demo mode** that plays every mode, scene and view by itself.
 * **Settings** for language, keys (all rebindable), colours, sound, animation
   speed, reduced motion and more. Mouse, touch, keyboard and game pads.
-* **English and Swedish**, with room for more languages.
+* **English and Swedish**, switched with the flags in the top right corner, with room for more languages.
 * **Hardened for Linux**: Landlock, seccomp, no capabilities, systemd
   sandboxing, SELinux and AppArmor policies, HTTPS with self-signed or
   Let's Encrypt certificates.
