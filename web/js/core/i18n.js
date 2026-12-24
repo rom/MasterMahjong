@@ -8,7 +8,7 @@
 //   t('hud.pairsLeft', { n: 12 })      -> "12 pairs left" / "12 par kvar"
 //
 // The language is the player's setting 'lang' ('auto' follows the browser),
-// with the operator default from /api/config. Changing it emits
+// else the operator default from /api/config. Changing it emits
 // bus 'lang' so open screens can re-render; elements with data-i18n are
 // updated automatically by translateDom().
 
@@ -21,6 +21,7 @@ export const LANGUAGES = [
 
 const catalogs = { en: {}, sv: {} };
 let lang = 'en';
+let fallback = 'en'; // the operator's default, for browsers with neither language
 
 /** Add strings: { en: {key: value}, sv: {...} }. Later registrations win. */
 export function registerStrings(cat) {
@@ -38,8 +39,11 @@ export function resolveLang(pref) {
     const base = String(n || '').toLowerCase().split('-')[0];
     if (catalogs[base] && LANGUAGES.some((l) => l.id === base)) return base;
   }
-  return 'en';
+  return fallback;
 }
+
+/** The operator's default from /api/config. */
+export function setFallbackLang(l) { fallback = catalogs[l] ? l : 'en'; }
 
 export function setLang(pref) {
   const next = resolveLang(pref);

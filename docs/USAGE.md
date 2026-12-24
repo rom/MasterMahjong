@@ -20,9 +20,9 @@ a tablet, a desktop or a 4K television.
 | Demo         | Watch the computer play every mode, scene and view. |
 | Exit         | Back to the arcade launcher (only shown where there is somewhere to go). |
 
-To change the language, click a flag in the top right corner of the title
-screen: the British flag for English, the Swedish flag for Svenska. The game
-switches at once and remembers the choice.
+To change the language, click a flag in the top right corner (hidden
+during play: pause first): the British flag for English, the Swedish flag for
+Svenska. The game switches at once and remembers the choice.
 
 The opening film plays the first time the game is opened in a browser
 session. Press any key, click or tap to skip a film. If the title screen is

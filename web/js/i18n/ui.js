@@ -1,7 +1,7 @@
 // Menus, settings, HUD, top 10, dialogs (English and Swedish).
 export default {
   en: {
-    'ui.close': 'Close', 'ui.back': 'Back', 'ui.done': 'Done', 'ui.yes': 'Yes', 'ui.no': 'No', 'ui.loading': 'Loading…',
+    'ui.board': 'Game board', 'ui.close': 'Close', 'ui.back': 'Back', 'ui.done': 'Done', 'ui.yes': 'Yes', 'ui.no': 'No', 'ui.loading': 'Loading…',
     'ui.notAvailable': 'This part of the game is not available.',
     'ui.demo': 'DEMO', 'ui.demoStop': 'Press any key or tap to play',
     'ui.view3d': '3D view', 'ui.view2d': '2D view', 'ui.musicOn': 'Music on', 'ui.musicOff': 'Music off',
@@ -105,7 +105,7 @@ export default {
     'help.arcade': 'When you play inside the arcade launcher, hold Esc to go back to the arcade, or choose Back to the arcade in the pause menu.',
   },
   sv: {
-    'ui.close': 'Stäng', 'ui.back': 'Tillbaka', 'ui.done': 'Klar', 'ui.yes': 'Ja', 'ui.no': 'Nej', 'ui.loading': 'Laddar…',
+    'ui.board': 'Spelplan', 'ui.close': 'Stäng', 'ui.back': 'Tillbaka', 'ui.done': 'Klar', 'ui.yes': 'Ja', 'ui.no': 'Nej', 'ui.loading': 'Laddar…',
     'ui.notAvailable': 'Den här delen av spelet är inte tillgänglig.',
     'ui.demo': 'DEMO', 'ui.demoStop': 'Tryck på en tangent eller på skärmen för att spela',
     'ui.view3d': '3D-vy', 'ui.view2d': '2D-vy', 'ui.musicOn': 'Musik på', 'ui.musicOff': 'Musik av',

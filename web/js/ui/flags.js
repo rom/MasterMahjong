@@ -1,8 +1,9 @@
-// Language picker with flags, used on the title screen and in Settings.
+// The language flags in the top right corner, and the picker in Settings.
 // Flags are inline SVG (emoji flags do not render on every system).
 
 import { h } from './dom.js';
 import { settings } from '../core/settings.js';
+import { bus } from '../core/bus.js';
 import { LANGUAGES, getLang, t } from '../core/i18n.js';
 
 let uid = 0;
@@ -46,30 +47,38 @@ function globe() {
   return el;
 }
 
-/**
- * Buttons that switch the language at once.
- *   compact: flags only (title screen); otherwise flags with names.
- *   auto:    add a "follow the browser" choice.
- */
-export function languagePicker({ compact = false, auto = false } = {}) {
-  const pref = settings.get('lang');
-  const active = pref === 'auto' ? (auto ? 'auto' : getLang()) : pref;
-  const choices = [...LANGUAGES.map((l) => ({ id: l.id, label: l.native, icon: flag(l.id) }))];
-  if (auto) choices.push({ id: 'auto', label: t('set.lang.auto'), icon: globe() });
-  return h('div.lang-picker' + (compact ? '.compact' : ''), { role: 'group', 'aria-label': t('set.lang') },
+function choose(id) {
+  try { globalThis.mmAudio?.sfx('select'); } catch (e) { /* ignore */ }
+  settings.set('lang', id);
+}
+
+/** Put the language flags in the corner, on top of the screens. CSS hides them during play. */
+export function mountFlags(root) {
+  const box = h('div.lang-flags', { role: 'radiogroup', 'aria-label': 'Language · Språk' }, LANGUAGES.map((l) => h('button', {
+    type: 'button', role: 'radio', lang: l.id, title: l.native, 'aria-label': l.native, on: { click: () => choose(l.id) },
+  }, flag(l.id))));
+  // the game must not see these presses, nor lose the focus to them
+  for (const ev of ['pointerdown', 'mousedown', 'keydown', 'keyup']) {
+    box.addEventListener(ev, (e) => { e.stopPropagation(); if (ev === 'mousedown') e.preventDefault(); });
+  }
+  const mark = () => { for (const b of box.children) b.setAttribute('aria-checked', String(b.lang === getLang())); };
+  bus.on('lang', mark);
+  mark();
+  root.append(box);
+}
+
+/** The buttons in Settings: every language, or follow the browser. */
+export function languagePicker() {
+  const active = settings.get('lang');
+  const choices = [...LANGUAGES.map((l) => ({ id: l.id, label: l.native, icon: flag(l.id) })),
+    { id: 'auto', label: t('set.lang.auto'), icon: globe() }];
+  return h('div.lang-picker', { role: 'group', 'aria-label': t('set.lang') },
     choices.map((c) => h('button.lang-btn', {
       type: 'button',
       title: c.label,
       'aria-label': c.label,
       'aria-pressed': String(c.id === active),
       lang: c.id === 'auto' ? undefined : c.id,
-      on: {
-        click: (e) => {
-          if (settings.get('lang') === c.id) return;
-          for (const b of e.currentTarget.parentElement.children) b.setAttribute('aria-pressed', String(b === e.currentTarget));
-          try { globalThis.mmAudio?.sfx('select'); } catch (e) { /* ignore */ }
-          settings.set('lang', c.id);
-        },
-      },
-    }, c.icon, compact ? null : h('span.lang-name', { text: c.label }))));
+      on: { click: () => { if (settings.get('lang') !== c.id) choose(c.id); } },
+    }, c.icon, h('span.lang-name', { text: c.label }))));
 }

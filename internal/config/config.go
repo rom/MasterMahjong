@@ -298,7 +298,7 @@ func specs() []flagSpec {
 		b("sandbox-no-new-privs", "set PR_SET_NO_NEW_PRIVS", func(c *Config) *bool { return &c.Sandbox.NoNewPrivs }),
 		b("sandbox-drop-caps", "drop all Linux capabilities after binding", func(c *Config) *bool { return &c.Sandbox.DropCapabilities }),
 		i("max-open-files", "RLIMIT_NOFILE for the process (0 = unchanged)", func(c *Config) *int { return &c.Sandbox.MaxOpenFiles }),
-		s("lang", "default language: auto (browser), en or sv", func(c *Config) *string { return &c.Game.Lang }),
+		s("lang", "language for browsers that prefer neither English nor Swedish: auto (English), en or sv", func(c *Config) *string { return &c.Game.Lang }),
 		s("mode", "default game mode", func(c *Config) *string { return &c.Game.Mode }),
 		s("layout", "default solitaire layout", func(c *Config) *string { return &c.Game.Layout }),
 		s("difficulty", "default difficulty: supereasy, easy, normal, hard, superhard, insane", func(c *Config) *string { return &c.Game.Difficulty }),

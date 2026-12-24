@@ -153,7 +153,7 @@ change them in the in-game settings (stored in their browser).
 
 | JSON key | Flag | Environment | Default | Values |
 |----------|------|-------------|---------|--------|
-| `game.lang` | `-lang` | `MM_LANG` | `auto` | `auto` (the browser's language), `en` (English), `sv` (Swedish) |
+| `game.lang` | `-lang` | `MM_LANG` | `auto` | language for browsers that prefer neither English nor Swedish: `auto` (English), `en`, `sv` |
 | `game.mode` | `-mode` | `MM_MODE` | `solitaire` | `solitaire`, `timed`, `connect`, `gravity`, `triples`, `memory`, `zen`, `daily`, `race`, `table` |
 | `game.layout` | `-layout` | `MM_LAYOUT` | `turtle` | a solitaire layout id |
 | `game.difficulty` | `-difficulty` | `MM_DIFFICULTY` | `normal` | `supereasy`, `easy`, `normal`, `hard`, `superhard`, `insane` |
@@ -171,8 +171,8 @@ change them in the in-game settings (stored in their browser).
 | `game.exitURL` | `-exit-url` | `MM_EXIT_URL` | | where **Exit** goes when the game is not inside the arcade launcher (empty hides the button) |
 
 The client user interface is available in **English** and **Swedish**
-(svenska). With `auto` it follows the browser's language; players can
-switch in the settings at any time.
+(svenska). It follows the browser's language; players can switch with the
+flags in the top right corner or in the settings at any time.
 
 ### Top 10 lists
 
